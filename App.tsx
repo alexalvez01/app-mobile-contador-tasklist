@@ -1,20 +1,66 @@
+import React, { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { ThemeMode, getThemeColors } from './src/styles/theme';
+import { AppHeader } from './src/components/AppHeader';
+import { TabNavigation, ActiveTab } from './src/components/TabNavigation';
+import { CounterScreen } from './src/screens/CounterScreen/CounterScreen';
+import { TodoScreen } from './src/screens/TodoScreen/TodoScreen';
 
 export default function App() {
+  // Estado centralizado del tema
+  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('counter');
+
+  const colors = getThemeColors(theme);
+  const isDark = theme === 'dark';
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView
+        style={[styles.root, { backgroundColor: colors.background }]}
+        edges={['top', 'left', 'right', 'bottom']}
+      >
+        <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.surface} />
+
+        {/* Header con botón único para alternar tema */}
+        <AppHeader
+          title={activeTab === 'counter' ? 'Contador' : 'Lista de Tareas'}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          colors={colors}
+        />
+
+        {/* Pantalla Activa */}
+        <View style={styles.screenContainer}>
+          {activeTab === 'counter' ? (
+            <CounterScreen theme={theme} />
+          ) : (
+            <TodoScreen theme={theme} />
+          )}
+        </View>
+
+        {/* Barra de Navegación */}
+        <TabNavigation
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          colors={colors}
+        />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+  },
+  screenContainer: {
+    flex: 1,
   },
 });
