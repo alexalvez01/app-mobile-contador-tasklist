@@ -23,6 +23,14 @@ export interface CounterStyles {
   limitBadgeText: TextStyle;
   actionsContainer: ViewStyle;
   actionRow: ViewStyle;
+  button: ViewStyle;
+  buttonPrimary: ViewStyle;
+  buttonOutline: ViewStyle;
+  buttonDisabled: ViewStyle;
+  buttonOutlineDisabled: ViewStyle;
+  buttonPressed: ViewStyle;
+  buttonTextPrimary: TextStyle;
+  buttonTextOutline: TextStyle;
 }
 
 export const useThemeStyles = (theme: ThemeMode): { styles: CounterStyles; colors: ThemeColors } => {
@@ -112,11 +120,49 @@ export const useThemeStyles = (theme: ThemeMode): { styles: CounterStyles; color
       actionsContainer: {
         width: '100%',
         marginTop: spacing.lg,
-        gap: spacing.md,
       },
       actionRow: {
         flexDirection: 'row',
         gap: spacing.md,
+      },
+      button: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: 48,
+        borderRadius: borderRadius.md,
+        paddingHorizontal: spacing.md,
+      },
+      buttonPrimary: {
+        backgroundColor: colors.primary,
+      },
+      buttonOutline: {
+        backgroundColor: 'transparent',
+        borderWidth: 1.5,
+        borderColor: colors.primary,
+      },
+      buttonDisabled: {
+        backgroundColor: colors.surfaceSubtle,
+        opacity: 0.6,
+      },
+      buttonOutlineDisabled: {
+        borderColor: colors.border,
+        opacity: 0.6,
+      },
+      buttonPressed: {
+        opacity: 0.85,
+        transform: [{ scale: 0.97 }],
+      },
+      buttonTextPrimary: {
+        color: colors.primaryContent,
+        fontSize: typography.fontSizes.md,
+        fontWeight: typography.fontWeights.semibold,
+      },
+      buttonTextOutline: {
+        color: colors.primary,
+        fontSize: typography.fontSizes.md,
+        fontWeight: typography.fontWeights.semibold,
       },
     });
   }, [colors, theme]);

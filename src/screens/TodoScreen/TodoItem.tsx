@@ -31,7 +31,7 @@ export const TodoItem: React.FC<TodoItemProps> = ({
   const [editedText, setEditedText] = useState(item.title);
   const lastTapRef = useRef<number>(0);
 
-  // Manejo de confirmación con Alert (Bonus)
+  // Manejo de confirmación con Alert al mantener presionado
   const confirmDelete = () => {
     Alert.alert(
       '¿Eliminar tarea?',
@@ -47,16 +47,13 @@ export const TodoItem: React.FC<TodoItemProps> = ({
     );
   };
 
-  // Manejo de doble tap para edición inline (Bonus)
-  const handlePress = () => {
+  // Manejo de doble tap exclusivamente para edición inline
+  const handleDoubleTap = () => {
     const now = Date.now();
     const DOUBLE_TAP_DELAY = 300;
     if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
       // Doble tap detectado -> Iniciar edición
       setIsEditing(true);
-    } else {
-      // Tap simple -> Alternar completada
-      onToggle(item.id);
     }
     lastTapRef.current = now;
   };
@@ -77,98 +74,104 @@ export const TodoItem: React.FC<TodoItemProps> = ({
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderColor: item.completed ? colors.border : colors.border,
+          borderColor: colors.border,
           opacity: item.completed ? 0.75 : 1,
         },
       ]}
     >
-      <Pressable
-        onPress={isEditing ? undefined : handlePress}
-        onLongPress={isEditing ? undefined : confirmDelete}
-        delayLongPress={450}
-        android_ripple={{ color: 'rgba(79, 70, 229, 0.1)' }}
-        style={({ pressed }) => [
-          styles.pressableContainer,
-          {
-            backgroundColor: pressed && !isEditing ? colors.surfaceSubtle : 'transparent',
-          },
-        ]}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: item.completed }}
-        accessibilityLabel={`Tarea: ${item.title}. Estado: ${item.completed ? 'Completada' : 'Pendiente'}`}
-        accessibilityHint="Tap simple para marcar/desmarcar, doble tap para editar, mantener presionado para eliminar"
-      >
-        {/* Checkbox Icon */}
-        <View
-          style={[
-            styles.checkbox,
-            {
-              backgroundColor: item.completed ? colors.success : 'transparent',
-              borderColor: item.completed ? colors.success : colors.textMuted,
-            },
+      <View style={styles.cardContent}>
+        {/* 1. Botón Checkbox Exclusivo para Completar */}
+        <Pressable
+          onPress={() => onToggle(item.id)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={({ pressed }) => [
+            styles.checkboxPressable,
+            pressed && { opacity: 0.7, transform: [{ scale: 0.95 }] },
           ]}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: item.completed }}
+          accessibilityLabel={`Marcar "${item.title}" como ${item.completed ? 'pendiente' : 'completada'}`}
         >
-          {item.completed && (
-            <Ionicons name="checkmark" size={14} color="#FFFFFF" />
-          )}
-        </View>
+          <View
+            style={[
+              styles.checkbox,
+              {
+                backgroundColor: item.completed ? colors.success : 'transparent',
+                borderColor: item.completed ? colors.success : colors.textMuted,
+              },
+            ]}
+          >
+            {item.completed && (
+              <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+            )}
+          </View>
+        </Pressable>
 
-        {/* Title or Inline Edit Input */}
-        <View style={styles.textWrapper}>
-          {isEditing ? (
-            <View style={styles.editRow}>
-              <TextInput
-                value={editedText}
-                onChangeText={setEditedText}
-                onSubmitEditing={handleSaveEdit}
-                autoFocus
-                returnKeyType="done"
-                style={[
-                  styles.editInput,
-                  {
-                    color: colors.textPrimary,
-                    borderColor: colors.primary,
-                    backgroundColor: colors.surfaceSubtle,
-                  },
-                ]}
-              />
-              <Pressable
-                onPress={handleSaveEdit}
-                style={[styles.saveButton, { backgroundColor: colors.primary }]}
-                accessibilityLabel="Guardar edición"
-              >
-                <Ionicons name="checkmark" size={16} color={colors.primaryContent} />
-              </Pressable>
-            </View>
-          ) : (
-            <View>
-              <Text
-                style={[
-                  styles.title,
-                  {
-                    color: item.completed ? colors.textMuted : colors.textPrimary,
-                    textDecorationLine: item.completed ? 'line-through' : 'none',
-                  },
-                ]}
-                numberOfLines={2}
-              >
-                {item.title}
-              </Text>
-              <Text style={[styles.hintText, { color: colors.textMuted }]}>
-                Doble tap para editar • Mantén presionado para borrar
-              </Text>
-            </View>
-          )}
-        </View>
+        {/* 2. Área de Texto: Doble Tap para Editar y Long Press para Borrar */}
+        {isEditing ? (
+          <View style={styles.editRow}>
+            <TextInput
+              value={editedText}
+              onChangeText={setEditedText}
+              onSubmitEditing={handleSaveEdit}
+              autoFocus
+              returnKeyType="done"
+              style={[
+                styles.editInput,
+                {
+                  color: colors.textPrimary,
+                  borderColor: colors.primary,
+                  backgroundColor: colors.surfaceSubtle,
+                },
+              ]}
+            />
+            <Pressable
+              onPress={handleSaveEdit}
+              style={[styles.saveButton, { backgroundColor: colors.primary }]}
+              accessibilityLabel="Guardar edición"
+            >
+              <Ionicons name="checkmark" size={16} color={colors.primaryContent} />
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            onPress={handleDoubleTap}
+            onLongPress={confirmDelete}
+            delayLongPress={450}
+            style={({ pressed }) => [
+              styles.textWrapper,
+              pressed && { opacity: 0.8 },
+            ]}
+            accessibilityLabel={`Tarea: ${item.title}`}
+            accessibilityHint="Toca dos veces para editar el texto o mantén presionado para borrar"
+          >
+            <Text
+              style={[
+                styles.title,
+                {
+                  color: item.completed ? colors.textMuted : colors.textPrimary,
+                  textDecorationLine: item.completed ? 'line-through' : 'none',
+                },
+              ]}
+              numberOfLines={2}
+            >
+              {item.title}
+            </Text>
+            <Text style={[styles.hintText, { color: colors.textMuted }]}>
+              Doble tap para editar • Mantén presionado para borrar
+            </Text>
+          </Pressable>
+        )}
 
-        {/* Action icons */}
+        {/* 3. Botones de Acción (Lápiz y Basura) */}
         {!isEditing && (
           <View style={styles.actionsGroup}>
             <Pressable
               onPress={() => setIsEditing(true)}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               style={({ pressed }) => [
                 styles.iconButton,
-                { opacity: pressed ? 0.7 : 1 },
+                { opacity: pressed ? 0.6 : 1 },
               ]}
               accessibilityRole="button"
               accessibilityLabel={`Editar tarea ${item.title}`}
@@ -178,9 +181,10 @@ export const TodoItem: React.FC<TodoItemProps> = ({
 
             <Pressable
               onPress={confirmDelete}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               style={({ pressed }) => [
                 styles.iconButton,
-                { opacity: pressed ? 0.7 : 1 },
+                { opacity: pressed ? 0.6 : 1 },
               ]}
               accessibilityRole="button"
               accessibilityLabel={`Eliminar tarea ${item.title}`}
@@ -189,7 +193,7 @@ export const TodoItem: React.FC<TodoItemProps> = ({
             </Pressable>
           </View>
         )}
-      </Pressable>
+      </View>
     </View>
   );
 };
@@ -212,12 +216,17 @@ const styles = StyleSheet.create({
       },
     }),
   },
-  pressableContainer: {
+  cardContent: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
-    minHeight: 56, // Accessibility touch target standard >= 48px
+    minHeight: 56,
+  },
+  checkboxPressable: {
+    paddingRight: spacing.sm,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   checkbox: {
     width: 22,
@@ -226,10 +235,11 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: spacing.md,
   },
   textWrapper: {
     flex: 1,
+    justifyContent: 'center',
+    paddingVertical: 2,
   },
   title: {
     fontSize: typography.fontSizes.sm,
@@ -241,6 +251,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   editRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,

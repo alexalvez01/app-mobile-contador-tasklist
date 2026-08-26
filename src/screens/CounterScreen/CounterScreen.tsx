@@ -3,13 +3,12 @@ import {
   View,
   Text,
   ScrollView,
-  SafeAreaView,
   StatusBar,
+  Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeMode } from '../../styles/theme';
 import { useThemeStyles } from './useThemeStyles';
-import { CustomButton } from '../../components/CustomButton';
 
 interface CounterScreenProps {
   theme: ThemeMode;
@@ -39,7 +38,7 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({ theme }) => {
   const isDark = theme === 'dark';
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
         backgroundColor={colors.background}
@@ -93,48 +92,74 @@ export const CounterScreen: React.FC<CounterScreenProps> = ({ theme }) => {
             <View style={styles.actionRow}>
               {/* Botón +1 con feedback táctil y desactivación en 10 */}
               <View style={{ flex: 1 }}>
-                <CustomButton
-                  title="+1 Incrementar"
+                <Pressable
                   onPress={handleIncrement}
                   disabled={isMaxReached}
-                  variant="primary"
-                  size="md"
-                  colors={colors}
-                  leftIcon={
-                    <Ionicons
-                      name="add-circle-outline"
-                      size={20}
-                      color={isMaxReached ? colors.textMuted : colors.primaryContent}
-                    />
-                  }
+                  android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
+                  style={({ pressed }) => [
+                    styles.button,
+                    styles.buttonPrimary,
+                    isMaxReached && styles.buttonDisabled,
+                    pressed && !isMaxReached && styles.buttonPressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: isMaxReached }}
                   accessibilityLabel="Incrementar contador en uno"
                   accessibilityHint={isMaxReached ? "Deshabilitado porque alcanzó el límite de 10" : "Suma 1 al contador"}
-                />
+                >
+                  <Ionicons
+                    name="add-circle-outline"
+                    size={20}
+                    color={isMaxReached ? colors.textMuted : colors.primaryContent}
+                    style={{ marginRight: 6 }}
+                  />
+                  <Text
+                    style={[
+                      styles.buttonTextPrimary,
+                      isMaxReached && { color: colors.textMuted },
+                    ]}
+                  >
+                    +1 Incrementar
+                  </Text>
+                </Pressable>
               </View>
 
               {/* Botón Reset */}
               <View style={{ flex: 1 }}>
-                <CustomButton
-                  title="Resetear"
+                <Pressable
                   onPress={handleReset}
                   disabled={count === 0}
-                  variant="outline"
-                  size="md"
-                  colors={colors}
-                  leftIcon={
-                    <Ionicons
-                      name="refresh-outline"
-                      size={18}
-                      color={count === 0 ? colors.border : colors.primary}
-                    />
-                  }
+                  android_ripple={{ color: 'rgba(79, 70, 229, 0.15)' }}
+                  style={({ pressed }) => [
+                    styles.button,
+                    styles.buttonOutline,
+                    count === 0 && styles.buttonOutlineDisabled,
+                    pressed && count > 0 && styles.buttonPressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: count === 0 }}
                   accessibilityLabel="Resetear contador a cero"
-                />
+                >
+                  <Ionicons
+                    name="refresh-outline"
+                    size={18}
+                    color={count === 0 ? colors.border : colors.primary}
+                    style={{ marginRight: 6 }}
+                  />
+                  <Text
+                    style={[
+                      styles.buttonTextOutline,
+                      count === 0 && { color: colors.border },
+                    ]}
+                  >
+                    Resetear
+                  </Text>
+                </Pressable>
               </View>
             </View>
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };

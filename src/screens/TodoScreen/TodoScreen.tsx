@@ -4,7 +4,6 @@ import {
   Text,
   FlatList,
   StyleSheet,
-  SafeAreaView,
   StatusBar,
   LayoutAnimation,
   Platform,
@@ -38,7 +37,7 @@ export const TodoScreen: React.FC<TodoScreenProps> = ({ theme }) => {
   const colors = useMemo(() => getThemeColors(theme), [theme]);
   const isDark = theme === 'dark';
 
-  // Animación de Layout al modificar lista (Bonus)
+  // Animación de Layout al modificar lista 
   const triggerLayoutAnimation = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
   };
@@ -143,7 +142,7 @@ export const TodoScreen: React.FC<TodoScreenProps> = ({ theme }) => {
   );
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
         backgroundColor={colors.background}
@@ -226,7 +225,7 @@ export const TodoScreen: React.FC<TodoScreenProps> = ({ theme }) => {
           />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -9,7 +9,7 @@ import { CounterScreen } from './src/screens/CounterScreen/CounterScreen';
 import { TodoScreen } from './src/screens/TodoScreen/TodoScreen';
 
 export default function App() {
-  // Estado centralizado del tema
+  // Estado centralizado del tema y pestaña activa
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [activeTab, setActiveTab] = useState<ActiveTab>('counter');
 
@@ -28,7 +28,7 @@ export default function App() {
       >
         <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.surface} />
 
-        {/* Header con botón único para alternar tema */}
+        {/* Encabezado con Botón de Tema */}
         <AppHeader
           title={activeTab === 'counter' ? 'Contador' : 'Lista de Tareas'}
           theme={theme}
@@ -45,7 +45,7 @@ export default function App() {
           )}
         </View>
 
-        {/* Barra de Navegación */}
+        {/* Barra de Navegación Inferior */}
         <TabNavigation
           activeTab={activeTab}
           onSelectTab={setActiveTab}

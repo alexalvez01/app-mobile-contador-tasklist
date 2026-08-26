@@ -23,7 +23,7 @@ export const loadTodosFromStorage = async (): Promise<TodoItemData[]> => {
         return parsed;
       }
     }
-    // Si no hay datos previos, retornamos tareas iniciales de ejemplo
+    // Si no hay datos previos, se cargan tareas predeterminadas
     return [
       {
         id: '1',
